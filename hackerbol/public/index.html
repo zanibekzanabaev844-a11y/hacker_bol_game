@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HACKER BOL — Cyber Quiz Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="matrixCanvas"></canvas>
+
+<div id="app">
+
+  <!-- ══ HOME ══════════════════════════════════════════════════════ -->
+  <section id="homeView" class="view active">
+    <div class="glass text-center">
+      <div class="logo">HACKER BOL</div>
+      <div class="tagline">◄ Cyber Quiz Arena ►</div>
+
+      <p class="section-label text-center mb-8">SELECT ROLE</p>
+
+      <button class="btn btn-primary" onclick="App.goto('teacherSetup')">
+        ⚡ Teacher / Admin
+      </button>
+      <button class="btn btn-cyan mt-8" onclick="App.goto('studentJoin')">
+        🕹️ Student / Hacker
+      </button>
+    </div>
+  </section>
+
+  <!-- ══ TEACHER SETUP ══════════════════════════════════════════════ -->
+  <section id="teacherSetupView" class="view">
+    <div class="glass text-center">
+      <div class="logo" style="font-size:1.8rem">ADMIN CONSOLE</div>
+      <div class="tagline">◄ Create Game Room ►</div>
+
+      <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:24px; line-height:1.7;">
+        Initialize a secure game room. Share the PIN with your students to begin the infiltration.
+      </p>
+
+      <button class="btn btn-primary" id="createRoomBtn" onclick="Teacher.createRoom()">
+        ▶ INITIALIZE ROOM
+      </button>
+      <button class="btn btn-ghost mt-8" onclick="App.goto('home')">← Back</button>
+      <div id="teacherSetupStatus"></div>
+    </div>
+  </section>
+
+  <!-- ══ TEACHER LOBBY ═══════════════════════════════════════════════ -->
+  <section id="teacherLobbyView" class="view">
+    <div class="teacher-dash">
+      <div class="dash-header">
+        <div class="logo" style="font-size:1.4rem">HACKER BOL</div>
+        <div class="score-badge">
+          <span>ROOM</span>
+          <span class="score-val" id="lobbyPinDisplay">—</span>
+        </div>
+      </div>
+
+      <div class="glass">
+        <h2>⚡ GAME PIN</h2>
+        <div class="pin-display" id="teacherPinDigits"></div>
+        <p class="section-label text-center" style="font-size:0.65rem; color:var(--text-muted);">Share this PIN with your students</p>
+
+        <div class="cyber-divider">CONNECTED AGENTS</div>
+        <div class="player-counter">
+          <span>👾</span>
+          <span id="lobbyPlayerCount">0</span>
+          <span style="font-size:0.9rem;color:var(--text-muted);">players</span>
+        </div>
+        <div class="player-chips" id="lobbyPlayerChips"></div>
+
+        <button class="btn btn-primary mt-24" id="startGameBtn" onclick="Teacher.startGame()" disabled>
+          ▶ LAUNCH GAME
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ TEACHER QUESTION VIEW ══════════════════════════════════════ -->
+  <section id="teacherQuestionView" class="view">
+    <div class="teacher-dash">
+      <div class="dash-header">
+        <div class="logo" style="font-size:1.2rem">HACKER BOL</div>
+        <div class="score-badge">
+          <span>⏱</span>
+          <span class="score-val" id="teacherTimerNum">20</span>
+        </div>
+      </div>
+
+      <div class="q-progress-bar"><div class="q-progress-fill" id="teacherQProgress" style="width:0%"></div></div>
+      <div class="answer-progress" id="teacherAnswerProgress">Awaiting responses...</div>
+
+      <div class="glass glass-wide">
+        <div class="question-header">
+          <span class="q-counter" id="teacherQCounter">Q 1 / 6</span>
+          <div class="timer-bar-bg" style="width:200px">
+            <div class="timer-bar" id="teacherTimerBar" style="width:100%"></div>
+          </div>
+        </div>
+        <p class="question-text" id="teacherQuestionText">Loading...</p>
+        <div class="options-grid" id="teacherOptionsGrid"></div>
+      </div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn btn-purple" style="flex:1" onclick="Teacher.revealAnswers()">
+          🔓 REVEAL ANSWERS
+        </button>
+        <button class="btn btn-cyan" style="flex:1" id="nextQBtn" onclick="Teacher.nextQuestion()" disabled>
+          NEXT ▶
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ TEACHER LEADERBOARD VIEW ══════════════════════════════════ -->
+  <section id="teacherLeaderboardView" class="view">
+    <div class="teacher-dash">
+      <div class="dash-header">
+        <div class="logo" style="font-size:1.4rem">LEADERBOARD</div>
+        <button class="btn btn-cyan btn-sm" style="width:auto" onclick="Teacher.nextQuestion()">
+          NEXT QUESTION ▶
+        </button>
+      </div>
+      <div class="glass glass-wide">
+        <div class="leaderboard" id="teacherLeaderboard"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ TEACHER PODIUM ══════════════════════════════════════════════ -->
+  <section id="teacherPodiumView" class="view">
+    <div class="teacher-dash text-center" style="align-items:center">
+      <div class="logo">🏆 WINNERS</div>
+      <div class="tagline">INFILTRATION COMPLETE</div>
+      <div class="glass glass-wide" style="max-width:600px">
+        <div class="podium" id="teacherPodium"></div>
+        <div class="leaderboard mt-16" id="teacherFinalLb"></div>
+        <button class="btn btn-primary mt-24" onclick="location.reload()">▶ NEW GAME</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ STUDENT JOIN ═════════════════════════════════════════════════ -->
+  <section id="studentJoinView" class="view">
+    <div class="glass text-center">
+      <div class="logo" style="font-size:1.8rem">JOIN ARENA</div>
+      <div class="tagline">◄ Enter Credentials ►</div>
+
+      <p class="section-label">GAME PIN</p>
+      <input class="cyber-input" id="pinInput" type="text" maxlength="5"
+             placeholder="83921" inputmode="numeric" autocomplete="off">
+
+      <p class="section-label">HACKER ALIAS</p>
+      <input class="cyber-input" id="nicknameInput" type="text" maxlength="16"
+             placeholder="NightOwl_X" autocomplete="off">
+
+      <button class="btn btn-primary" onclick="Student.join()">
+        ▶ INFILTRATE
+      </button>
+      <button class="btn btn-ghost mt-8" onclick="App.goto('home')">← Back</button>
+      <div id="joinStatus"></div>
+    </div>
+  </section>
+
+  <!-- ══ STUDENT LOBBY ════════════════════════════════════════════════ -->
+  <section id="studentLobbyView" class="view">
+    <div class="glass text-center">
+      <div class="logo" style="font-size:1.6rem">STANDBY</div>
+      <div class="tagline">◄ Connected ►</div>
+
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:4px;">Logged in as</p>
+      <p style="font-family:var(--font-display); font-size:1.3rem; color:var(--neon-cyan); letter-spacing:0.1em;" id="studentNickDisplay">—</p>
+
+      <div class="cyber-divider mt-24">AWAITING LAUNCH</div>
+      <div class="cyber-spinner"></div>
+      <p style="font-size:0.8rem;color:var(--text-muted);">Teacher will start the game shortly...</p>
+    </div>
+  </section>
+
+  <!-- ══ STUDENT QUESTION ═════════════════════════════════════════════ -->
+  <section id="studentQuestionView" class="view">
+    <div class="glass" style="max-width:600px;width:100%">
+      <div class="timer-wrap">
+        <div class="timer-num" id="studentTimerNum">20</div>
+        <div class="timer-bar-bg">
+          <div class="timer-bar" id="studentTimerBar" style="width:100%"></div>
+        </div>
+      </div>
+
+      <div class="question-header">
+        <span class="q-counter" id="studentQCounter">Q 1 / 6</span>
+        <div class="score-badge">
+          <span>PTS</span>
+          <span class="score-val" id="studentScore">0</span>
+        </div>
+      </div>
+
+      <p class="question-text" id="studentQuestionText">Loading question...</p>
+      <div class="options-grid" id="studentOptionsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ══ STUDENT WAITING ══════════════════════════════════════════════ -->
+  <section id="studentWaitingView" class="view">
+    <div class="glass text-center">
+      <div style="font-size:3rem; margin-bottom:16px;">⏳</div>
+      <h2 id="waitingTitle">PROCESSING...</h2>
+      <p class="section-label" id="waitingSubtext">Stand by for results</p>
+      <div class="cyber-spinner"></div>
+    </div>
+  </section>
+
+  <!-- ══ STUDENT CHESTS ════════════════════════════════════════════════ -->
+  <section id="chestView" class="view">
+    <div style="text-align:center; width:100%; max-width:520px;">
+      <p style="font-family:var(--font-display);font-size:0.75rem;letter-spacing:0.3em;color:var(--neon-green);text-transform:uppercase;margin-bottom:8px;">
+        ✓ CORRECT +15 PTS
+      </p>
+      <h2>CHOOSE A CHEST</h2>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:20px;">One contains a reward. One a trap. One… something else.</p>
+
+      <div class="chest-arena" id="chestArena"></div>
+    </div>
+  </section>
+
+  <!-- ══ CHEST CINEMATIC ══════════════════════════════════════════════ -->
+  <div class="chest-cinematic hidden" id="chestCinematic">
+    <div style="text-align:center; position:relative;">
+      <div class="cinematic-chest" id="cinematicChestEl">
+        <div class="chest-lid" id="chestLid">
+          <div style="font-size:3rem;text-align:center;padding-top:20px;">📦</div>
+        </div>
+        <div class="chest-body"></div>
+        <div class="chest-glow" id="chestGlow"></div>
+        <div class="chest-reward-float" id="chestRewardFloat">
+          <span class="reward-icon" id="rewardIcon"></span>
+          <span class="reward-text" id="rewardText"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ HACK ATTACK VIEW ══════════════════════════════════════════════ -->
+  <section id="hackView" class="view">
+    <div class="glass text-center" style="max-width:480px;position:relative;z-index:1;">
+      <div class="hack-header">⚠ HACK PROTOCOL ACTIVATED</div>
+      <p style="font-family:var(--font-display);font-size:0.7rem;letter-spacing:0.25em;color:var(--text-muted);margin-bottom:8px;">TARGET ACQUIRED — BREACH SYSTEM:</p>
+      <div class="hack-target" id="hackTargetName">—</div>
+
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:20px;">Select the correct 4-digit encryption key to drain their points.</p>
+
+      <div class="hack-options" id="hackOptions"></div>
+
+      <p style="font-size:0.72rem;color:var(--text-muted);margin-top:16px;font-family:var(--font-display);">
+        ✓ SUCCESS: Drain 30% of target's score<br>
+        ✗ FAIL: Firewall! −10 points
+      </p>
+    </div>
+  </section>
+
+  <!-- ══ STUDENT RESULT ════════════════════════════════════════════════ -->
+  <section id="studentResultView" class="view">
+    <div class="glass text-center" style="max-width:440px;">
+      <div id="resultIcon" style="font-size:4rem;margin-bottom:16px;">⏳</div>
+      <h2 id="resultTitle">RESULT</h2>
+      <p id="resultSubtext" style="font-size:0.9rem;color:var(--text-muted);margin-bottom:16px;"></p>
+      <div class="score-badge" style="justify-content:center;">
+        <span>TOTAL PTS</span>
+        <span class="score-val" id="resultScore">0</span>
+      </div>
+      <div class="cyber-spinner mt-24"></div>
+      <p style="font-size:0.75rem;color:var(--text-muted);">Waiting for next question...</p>
+    </div>
+  </section>
+
+  <!-- ══ STUDENT LEADERBOARD ══════════════════════════════════════════ -->
+  <section id="studentLeaderboardView" class="view">
+    <div class="glass" style="max-width:480px;width:100%;">
+      <h2>📊 RANKINGS</h2>
+      <div class="leaderboard" id="studentLeaderboard"></div>
+    </div>
+  </section>
+
+  <!-- ══ STUDENT PODIUM ════════════════════════════════════════════════ -->
+  <section id="studentPodiumView" class="view">
+    <div class="glass text-center" style="max-width:480px;">
+      <div class="logo" style="font-size:1.8rem">GAME OVER</div>
+      <div class="tagline">INFILTRATION COMPLETE</div>
+      <div class="podium" id="studentPodium"></div>
+      <div class="leaderboard mt-16" id="studentFinalLb"></div>
+      <button class="btn btn-primary mt-24" onclick="location.reload()">▶ PLAY AGAIN</button>
+    </div>
+  </section>
+
+</div><!-- #app -->
+
+<!-- ══ HACKER PASSWORD OVERLAY ════════════════════════════════════════ -->
+<div class="overlay hidden" id="passwordOverlay">
+  <div class="glass password-box">
+    <p class="password-label">⚠ YOUR ENCRYPTION KEY</p>
+    <div class="password-code" id="passwordDisplay">0000</div>
+    <p class="password-warning">
+      Memorize this 4-digit code. If another hacker targets you, they must guess it to breach your system.
+      <strong style="color:var(--neon-green);">Do not share it!</strong>
+    </p>
+    <button class="btn btn-primary" onclick="App.closePasswordOverlay()">
+      🔒 I'VE MEMORIZED IT
+    </button>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
